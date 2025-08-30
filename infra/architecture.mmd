@@ -1,0 +1,67 @@
+flowchart LR
+%% SCB Fraud Detection — Kafka First Architecture (concise and compatible)
+
+%% styles high contrast
+classDef topic stroke:#4f46e5,fill:#eef2ff,color:#111827,stroke-width:1px;
+classDef proc stroke:#0f766e,fill:#ecfdf5,color:#111827,stroke-width:1px;
+classDef store stroke:#7c3aed,fill:#f3e8ff,color:#111827,stroke-width:1px;
+classDef ext stroke:#4b5563,fill:#f3f4f6,color:#111827,stroke-width:1px;
+classDef note fill:#fffbe6,stroke:#f59e0b,color:#111827,stroke-width:1px;
+
+%% producers
+subgraph Producers
+  IngestAPI[Ingest API Producer]:::ext
+  CoreBank[Core Banking CDC]:::ext
+end
+
+%% kafka topics
+subgraph Kafka
+  TX_RAW[tx.raw]:::topic
+  TX_PARSED[tx.parsed]:::topic
+  TX_FEAT[tx.features]:::topic
+  TX_PRED[tx.predictions]:::topic
+  TX_DLQ[tx.dlq]:::topic
+end
+
+%% fraud service
+subgraph FraudService["Fraud Detection Service"]
+  Parser[Parser and Validator]:::proc
+  Featurer[Feature Builder]:::proc
+  Scorer[Model Serving]:::proc
+end
+
+%% storage and ui
+subgraph Cases
+  CasesDB[(Fraud Cases DB Postgres)]:::store
+  AuditorUI[Auditor UI]:::ext
+end
+
+%% flows
+IngestAPI --> TX_RAW
+CoreBank --> TX_RAW
+
+TX_RAW --> Parser
+Parser --> TX_PARSED
+Parser --> TX_DLQ
+
+TX_PARSED --> Featurer
+Featurer --> TX_FEAT
+
+TX_FEAT --> Scorer
+Scorer --> TX_PRED
+
+TX_PRED --> CasesDB
+AuditorUI <--> CasesDB
+
+%% considerations
+NoteKafka["All services integrate via Kafka topics"]:::note
+NoteLatency["Latency target under 100 ms end to end"]:::note
+NoteSecurity["Security mTLS and SASL SSL for Kafka"]:::note
+NoteScaling["Scaling by partitions and horizontal pods"]:::note
+NoteRedundancy["Redundancy replication factor 3"]:::note
+
+Kafka --- NoteKafka
+Scorer -.-> NoteLatency
+Kafka -.-> NoteSecurity
+Kafka -.-> NoteScaling
+Kafka -.-> NoteRedundancy

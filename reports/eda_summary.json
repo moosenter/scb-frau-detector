@@ -1,0 +1,55 @@
+{
+  "n_rows_scanned": 6362620,
+  "n_cols": 17,
+  "dtypes": {
+    "time_ind": "int64",
+    "transac_type": "object",
+    "amount": "float64",
+    "src_acc": "object",
+    "src_bal": "float64",
+    "src_new_bal": "float64",
+    "dst_acc": "object",
+    "dst_bal": "float64",
+    "dst_new_bal": "float64",
+    "is_fraud": "int64",
+    "is_flagged_fraud": "int64",
+    "log_amount": "float64",
+    "hour": "int64",
+    "day": "int64",
+    "src_delta": "float64",
+    "delta_vs_amount": "float64",
+    "src_mismatch": "int64"
+  },
+  "null_fraction": {
+    "time_ind": 0.0,
+    "transac_type": 0.0,
+    "amount": 0.0,
+    "src_acc": 0.0,
+    "src_bal": 0.0,
+    "src_new_bal": 0.0,
+    "dst_acc": 0.0,
+    "dst_bal": 0.0,
+    "dst_new_bal": 0.0,
+    "is_fraud": 0.0,
+    "is_flagged_fraud": 0.0,
+    "log_amount": 0.0,
+    "hour": 0.0,
+    "day": 0.0,
+    "src_delta": 0.0,
+    "delta_vs_amount": 0.0,
+    "src_mismatch": 0.0
+  },
+  "fraud_rate": 0.001290820448180152,
+  "fraud_rate_by_transac_type": {
+    "TRANSFER": 0.007687991758442811,
+    "CASH_OUT": 0.0018395530726256983,
+    "CASH_IN": 0.0,
+    "DEBIT": 0.0,
+    "PAYMENT": 0.0
+  },
+  "notes": [
+    "Use balance mismatch flags as strong predictors",
+    "Include time-of-day / day-of-week",
+    "Consider cost-sensitive thresholding due to severe FN costs"
+  ]
+}

@@ -22,19 +22,19 @@ def main():
     df = pd.read_csv(args.data)
     y = df['is_fraud'].astype(int).values
     X = df.drop(columns=['is_fraud'])
-    _, X_valid, _, y_valid = train_test_split(X, y, test_size=0.2, random_state=args.random_state, stratify=y)
-    proba = pipe.predict_proba(X_valid)[:,1]
+    # _, X_valid, _, y_valid = train_test_split(X, y, test_size=0.2, random_state=args.random_state, stratify=y)
+    proba = pipe.predict_proba(X)[:,1]
 
-    roc = roc_auc_score(y_valid, proba)
-    pr  = average_precision_score(y_valid, proba)
+    roc = roc_auc_score(y, proba)
+    pr  = average_precision_score(y, proba)
 
-    prec, rec, thr = precision_recall_curve(y_valid, proba)
+    prec, rec, thr = precision_recall_curve(y, proba)
     thr = np.append(thr, 1.0)
 
     best = {"threshold":0.5, "expected_cost":float('inf'), "precision":0.0, "recall":0.0, "f1":0.0}
     for t in tqdm(thr):
         pred = (proba >= t).astype(int)
-        tn, fp, fn, tp = confusion_matrix(y_valid, pred).ravel()
+        tn, fp, fn, tp = confusion_matrix(y, pred).ravel()
         cost = args.fn_cost * fn + args.fp_cost * fp
         if cost < best["expected_cost"]:
             best.update({
@@ -42,7 +42,7 @@ def main():
                 "expected_cost": float(cost),
                 "precision": float(tp/(tp+fp)) if (tp+fp)>0 else 0.0,
                 "recall": float(tp/(tp+fn)) if (tp+fn)>0 else 0.0,
-                "f1": float(f1_score(y_valid, pred)) if (tp+fp)>0 and (tp+fn)>0 else 0.0
+                "f1": float(f1_score(y, pred)) if (tp+fp)>0 and (tp+fn)>0 else 0.0
             })
 
     metrics = {"roc_auc": float(roc), "pr_auc": float(pr), "chosen_threshold": best}

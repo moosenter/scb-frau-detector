@@ -61,7 +61,8 @@ Clone the repository, then `cd scb-fraud-detector`. Then download dataset from `
 ## 2) Install dependencies
 ```bash
 cd scb-fraud-detector
-conda env create -n fraud
+conda create -n fraud python==3.11
+conda activate fraud
 pip install -r requirements.txt
 ```
 
@@ -181,7 +182,7 @@ Always show details
 ```bash
 # NOTE: This command overwrites the output file if it exists.
 rm -f ./data/transactions_features.csv 2>/dev/null || del .\\data\\transactions_features.csv 2>nul
-python scripts/build_features.py --data ./data/transactions.csv --out ./data/transactions_features.csv --chunksize 500000
+python scripts/build_features.py --data ./data/fraud_mock.csv --out ./data/transactions_features.csv --chunksize 500000
 ```
 What it creates:
 
@@ -208,7 +209,7 @@ Outputs:
 Pick a threshold that minimizes expected business cost (False Negative cost vs False Positive cost). Adjust the numbers to your reality.
 
 ```bash
-python scripts/evaluate.py --data ./data/transactions_features.csv --artifacts_dir ./artifacts --fn_cost 5000 --fp_cost 50
+python scripts/evaluate.py --data ./data/transactions_features_valid.csv --artifacts_dir ./artifacts --fn_cost 5000 --fp_cost 50
 ```
 
 Outputs:
@@ -262,6 +263,48 @@ curl -s -X POST http://localhost:8000/predict -H "Content-Type: application/json
 9.3 View stored cases predicted as fraud
 ```bash
 curl -s "http://localhost:8000/frauds?limit=50&status=new"
+```
+9.4 For unittest call the following
+```bash
+pytest
+```
+
+9.5 Load test
+```bash
+python service/load_test.py \
+  --data data/transactions_features_valid.csv \
+  --url http://localhost:8000/predict \
+  --requests 1000 \
+  --concurrency 20
+```
+example output suppose to be
+```json
+{
+  "requests": 1000,
+  "ok": 1000,
+  "errors": 0,
+  "status_counts": {
+    "200": 1000
+  },
+  "latency_ms": {
+    "avg": 160.61090154499834,
+    "p50": 150.98779199979617,
+    "p90": 229.02804099794594,
+    "p95": 269.3860420004057,
+    "p99": 345.81570899899816
+  },
+  "quality": {
+    "confusion_matrix": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 1000,
+      "fn": 0
+    },
+    "precision": null,
+    "recall": null,
+    "f1": null
+  }
+}
 ```
 
 ## 10) Docker (optional)

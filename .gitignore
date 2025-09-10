@@ -1,2 +1,3 @@
 service/frauds.db
 data
+*/.pytest_cache
